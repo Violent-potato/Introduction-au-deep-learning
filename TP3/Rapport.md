@@ -68,9 +68,10 @@ Cela permet d'activer et de désactiver le dropout car au moment dde l'inférenc
 Au hasard, l’accuracy vaut 0,1 % et la loss ln(1000) environ 6,91. AlexNet est cohérent à l’époque 1 (loss 6,90 ; accuracy 0,10 % en validation). Le MLP a une loss d’entraînement plus haute, probablement à cause de prédictions fausses mais confiantes lors des premières mises à jour.
 
 ### Comparez les courbes TensorBoard (Train/Val Loss et Accuracy) du MLP et d’AlexNet sur ce sous-ensemble de 20 000 images. Lequel apprend le mieux ? Lequel sur-apprend (overfit) le plus vite et pourquoi ? Insérez une capture d’écran de vos courbes TensorBoard dans le rapport.
-![](img_1.png)
+![](img/img_1.png)
 
-![](img_2.png)
+![](img/accuracy.png)
+![](img/loss.png)
 AlexNet apprend nettement mieux. Il dépasse le MLP en accuracy de validation dès l’époque 4 et termine près de trois fois plus haut.
 Le MLP sur-apprend le plus vite. De l’époque 2 à l’époque 8, son accuracy de validation stagne entre 0,20 et 0,28 %, alors que celle d’entraînement monte de 0,18 à 0,52 %. Chez AlexNet, les deux progressent ensemble, même si l’écart de loss se creuse à la fin.
 Le MLP n’a ni dropout ni partage de poids et apprend des détails liés à des positions précises, qui se généralisent mal. AlexNet applique les mêmes filtres partout et utilise dropout.

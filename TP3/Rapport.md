@@ -36,20 +36,24 @@ On a un risque d'overfit.
 ### Question 2b - 1
 
 | Couche       | Taille entrée (C, H×W)         | Hyperparamètres (Filtres/Neurones, K, S, P) | Taille sortie (C, H×W) | # Paramètres (avec biais) | Mémoire sortie (KB) 
-|--------------|--------------------------------|---------------------------------------------|------------------------|---------------------------|---------------------|
-| Conv1 + ReLU | 	3, 227×227                    | 	64, 11×11, S=4, P=2	                       | ?, ?	                  | ?                         | 	?                  |
-MaxPool1	| ?, ?                           | 	-, 3×3, S=2, P=0                           | 	?, ?	                 | 0                         | 	?                  |
-Conv2 + ReLU| 	?, ?	                         | 192, 5×5, S=1, P=2	                         | ?, ?                   | 	?	                       | ?                   |
-MaxPool2	| ?, ?	| -, 3×3, S=2, P=0| 	?, ?| 	0	| ?  |                 |
-Conv3 + ReLU|	?, ?	|384, 3×3, S=1, P=1|	?, ?	|?	|?
-Conv4 + ReLU	| ?, ?	|256, 3×3, S=1, P=1	|?, ?|	?	|?
-Conv5 + ReLU	|?, ?|	256, 3×3, S=1, P=1|	?, ?	|?	|?
-MaxPool3|	?, ?|	-, 3×3, S=2, P=0	|?, ?|	0	|?
-Flatten + Dropout|	?, ?|	p = 0.5	|? (1D)	|0|	?
-Linear1 + ReLU + Dropout|	?	|4096 neurones (p = 0.5)	|4096	|?	|?
-Linear2 + ReLU	|4096	|4096 neurones	|4096	|?	|?
-Linear3 (Sortie)	|4096	|1000 classes|	1000	|?	|?
+|--------------|--------------------------------|---------------------------------------------|------------------------|--------------------------|-------------------|
+| Conv1 + ReLU | 	3, 227×227                    | 	64, 11×11, S=4, P=2	                       | 64, 56x56	             | 23 296                   | 	784              |
+MaxPool1	| 64, 56x56	                           | 	-, 3×3, S=2, P=0                           | 	64, 27x27	            | 0                        | 	182,25                 |
+Conv2 + ReLU| 	64, 27x27	                         | 192, 5×5, S=1, P=2	                         | 192, 27x27             | 	307 392 	                       | 546,75                  |
+| MaxPool2 | 192, 27×27 | 3×3, S=2, P=0 | 192, 13×13 | 0 | 126,75 |
+| Conv3 + ReLU | 192, 13×13 | 384, 3×3, S=1, P=1 | 384, 13×13 | 663 936 | 253,5 |
+| Conv4 + ReLU | 384, 13×13 | 256, 3×3, S=1, P=1 | 256, 13×13 | 884 992 | 169 |
+| Conv5 + ReLU | 256, 13×13 | 256, 3×3, S=1, P=1 | 256, 13×13 | 590 080 | 169 |
+| MaxPool3 | 256, 13×13 | 3×3, S=2, P=0 | 256, 6×6 | 0 | 36 |
+| Flatten + Dropout | 256, 6×6 | p = 0,5 | 9216 | 0 | 36 |
+| Linear1 + ReLU + Dropout | 9216 | 4096 neurones, p = 0,5 | 4096 | 37 752 832 | 16 |
+| Linear2 + ReLU | 4096 | 4096 neurones | 4096 | 16 781 312 | 16 |
+| Linear3 (sortie) | 4096 | 1000 classes | 1000 | 4 097 000 | 3,91 |
 
 ### Question 2b - 2
 
+Les paramètres se concentrent dans les couches linéaires. La mémoire des activations se concentre dans la partie convolutive.
+
 ### Question 2b - 3
+
+Le MLP produit 256 + 256 + 1000 activations, soit environ 400 fois moins qu’AlexNet. Les convolutions partagent leurs poids. Dans le MLP, chaque poids ne sert qu’une fois par image.

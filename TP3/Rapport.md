@@ -57,3 +57,19 @@ Les paramètres se concentrent dans les couches linéaires. La mémoire des acti
 ### Question 2b - 3
 
 Le MLP produit 256 + 256 + 1000 activations, soit environ 400 fois moins qu’AlexNet. Les convolutions partagent leurs poids. Dans le MLP, chaque poids ne sert qu’une fois par image.
+
+## Exercice 3
+
+### Quel est le rôle exact de model.eval() et model.train() vis-à-vis des couches nn.Dropout présentes dans AlexNet ? Que se passerait-il si l’on oubliait model.eval() pendant l’évaluation ?
+
+Cela permet d'activer et de désactiver le dropout car au moment dde l'inférence on doit désactiver le dropout.s
+
+### Sur un jeu de données à 1000 classes équilibrées comme ImageNet, quelle est la valeur théorique de l’accuracy et de la CrossEntropyLoss (ln⁡(1000)) à l’initialisation (choix purement aléatoire) ? Vos premières époques sont-elles cohérentes avec ces valeurs ?
+### Comparez les courbes TensorBoard (Train/Val Loss et Accuracy) du MLP et d’AlexNet sur ce sous-ensemble de 20 000 images. Lequel apprend le mieux ? Lequel sur-apprend (overfit) le plus vite et pourquoi ? Insérez une capture d’écran de vos courbes TensorBoard dans le rapport.
+
+### Etape 2
+
+## Exercice 4
+### Profilage temporel et matériel : En consultant votre fichier de sortie logs/alexnet-full-XXXX.out (via tail -f ou less), indiquez : Combien de temps (en minutes/secondes) dure exactement une époque complète sur les 1,28 million d’images d’entraînement avec votre GPU ? À cette vitesse, combien d’heures faudrait-il pour compléter 100 époques sans Early Stopping ?
+### Analyse de l’entraînement au fil de l’eau : Après avoir laissé tourner le job pendant au moins 3 à 5 époques complètes (ou ~1h30), rapatriez le dossier runs/ et logs/. Insérez dans votre rapport la courbe TensorBoard (ou le tableau des valeurs par époque) de Loss/Train, Loss/Validation, Accuracy/Train et Accuracy/Validation obtenues sur le dataset complet. Comparez l’écart entre Loss/Train et Loss/Validation sur le dataset complet (1,28M d’images + Data Augmentation) avec celui que vous aviez observé à l’exercice 3 sur le petit sous-ensemble de 20 000 images. Pourquoi le sur-apprentissage est-il beaucoup plus faible ici ?
+### Observation surprenante : Lors des premières époques, il arrive fréquemment que la perte de validation (Loss/Validation) soit légèrement inférieure (meilleure) à la perte d’entraînement (Loss/Train). Donnez deux raisons techniques liées à notre code (indice : regardez ce qui est actif pendant le train mais désactivé pendant le val) qui expliquent ce phénomène !

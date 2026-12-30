@@ -82,7 +82,7 @@ Le MLP n’a ni dropout ni partage de poids et apprend des détails liés à des
 On observe du sous-apprentissage. La loss d’entraînement reste proche de 6,9 au début et l’accuracy proche du hasard. En sur-apprentissage, la loss train baisserait mais pas la loss val.
 C’est probablement dû à la disparition du gradient qui est multiplié couche après couche pendant la rétropropagation. Avec 3 couches de plus, sans BatchNorm ni connexions résiduelles, il arrive très faible dans les premières couches.
 
-## Exercice 4
+## Exercice 4 A REFAIRE
 ### Profilage temporel et matériel : En consultant votre fichier de sortie logs/alexnet-full-XXXX.out (via tail -f ou less), indiquez : Combien de temps (en minutes/secondes) dure exactement une époque complète sur les 1,28 million d’images d’entraînement avec votre GPU ? À cette vitesse, combien d’heures faudrait-il pour compléter 100 époques sans Early Stopping ?
 ![](img/img_5.png)
 ![](img/img_4.png)
@@ -102,3 +102,10 @@ Pour 100 époques sans early stopping: 100 x 1505 / 3600 = 41,8 heures. Donc 41h
 | 2 |        4,7 |      4,1 |           12 % |       18,5 % |
 | 3 |        4,3 |      3,7 |           17 % |       23,5 % |
 | 4 |          4 |      3,4 |           21 % |         28 % |
+
+On ne voit pas encore de sur-apprentissage car je n'ai fait tourner que 4 epoch (impossible de réserver une partition de 4h. 2h n'ont permis de faire tourner que 4 epoch, voir si je peux augMenter à 3h. EXERCICE A REFAIRE)
+
+
+### Observation surprenante : Lors des premières époques, il arrive fréquemment que la perte de validation (Loss/Validation) soit légèrement inférieure (meilleure) à la perte d’entraînement (Loss/Train). Donnez deux raisons techniques liées à notre code (indice : regardez ce qui est actif pendant le train mais désactivé pendant le val) qui expliquent ce phénomène !
+
+Le dropout est actif pendant le train et désactivé pendant la val où le réseau complet est utilisé. De plus, la loss train est une moyenne sur toute l’époque alors que la val est calculée à la fin.

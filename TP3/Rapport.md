@@ -77,8 +77,28 @@ Le MLP sur-apprend le plus vite. De l’époque 2 à l’époque 8, son accuracy
 Le MLP n’a ni dropout ni partage de poids et apprend des détails liés à des positions précises, qui se généralisent mal. AlexNet applique les mêmes filtres partout et utilise dropout.
 
 ### Etape 2
+![](img/img_2.png)
+
+On observe du sous-apprentissage. La loss d’entraînement reste proche de 6,9 au début et l’accuracy proche du hasard. En sur-apprentissage, la loss train baisserait mais pas la loss val.
+C’est probablement dû à la disparition du gradient qui est multiplié couche après couche pendant la rétropropagation. Avec 3 couches de plus, sans BatchNorm ni connexions résiduelles, il arrive très faible dans les premières couches.
 
 ## Exercice 4
 ### Profilage temporel et matériel : En consultant votre fichier de sortie logs/alexnet-full-XXXX.out (via tail -f ou less), indiquez : Combien de temps (en minutes/secondes) dure exactement une époque complète sur les 1,28 million d’images d’entraînement avec votre GPU ? À cette vitesse, combien d’heures faudrait-il pour compléter 100 époques sans Early Stopping ?
+![](img/img_5.png)
+![](img/img_4.png)
+
+Une époque sur les 1,28 million d’images d’entraînement dure en moyenne 25min 5s sur GPU L4, soit environ 26 min 15 s avec la validation.
+
+Pour 100 époques sans early stopping: 100 x 1505 / 3600 = 41,8 heures. Donc 41h 48min.
+
 ### Analyse de l’entraînement au fil de l’eau : Après avoir laissé tourner le job pendant au moins 3 à 5 époques complètes (ou ~1h30), rapatriez le dossier runs/ et logs/. Insérez dans votre rapport la courbe TensorBoard (ou le tableau des valeurs par époque) de Loss/Train, Loss/Validation, Accuracy/Train et Accuracy/Validation obtenues sur le dataset complet. Comparez l’écart entre Loss/Train et Loss/Validation sur le dataset complet (1,28M d’images + Data Augmentation) avec celui que vous aviez observé à l’exercice 3 sur le petit sous-ensemble de 20 000 images. Pourquoi le sur-apprentissage est-il beaucoup plus faible ici ?
-### Observation surprenante : Lors des premières époques, il arrive fréquemment que la perte de validation (Loss/Validation) soit légèrement inférieure (meilleure) à la perte d’entraînement (Loss/Train). Donnez deux raisons techniques liées à notre code (indice : regardez ce qui est actif pendant le train mais désactivé pendant le val) qui expliquent ce phénomène !
+
+![](img/img_6.png)
+![](img/img_7.png)
+
+| Époque | Loss train | Loss val | Accuracy train | Accuracy val |
+|---:|-----------:|---------:|---------------:|-------------:|
+| 1 |        5,7 |      4,7 |          4,4 % |         11 % |
+| 2 |        4,7 |      4,1 |           12 % |       18,5 % |
+| 3 |        4,3 |      3,7 |           17 % |       23,5 % |
+| 4 |          4 |      3,4 |           21 % |         28 % |

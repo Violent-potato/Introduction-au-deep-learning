@@ -1,12 +1,12 @@
 ## Exo 1
 
-### Exécutez ce code et indiquez dans votre rapport le nombre exact de partitions présentes dans train.json et dans validation.json.
+### 1. Exécutez ce code et indiquez dans votre rapport le nombre exact de partitions présentes dans train.json et dans validation.json.
 
 ![](img/img.png)
 
 Il y a 214122 partitions dans train.json et 2162 dans validation.json
 
-### Copiez le texte de la première partition (train_data[0]["abc notation"]) et collez-le dans le lecteur interactif ABC Player pour voir la partition et l’écouter. En observant le texte brut, identifiez et expliquez le rôle des métadonnées d’en-tête présentes sur les premières lignes avant le début des notes.
+### 2. Copiez le texte de la première partition (train_data[0]["abc notation"]) et collez-le dans le lecteur interactif ABC Player pour voir la partition et l’écouter. En observant le texte brut, identifiez et expliquez le rôle des métadonnées d’en-tête présentes sur les premières lignes avant le début des notes.
 
 ```
 --- Exemple de partition (Train[0]) ---
@@ -22,26 +22,40 @@ L: la longueur par défaut d'une note est 1/8 de ronde. Donc la note par défaut
 M: mesure à 4 temps.
 K: mi mineur
 
-### Combien y a-t-il de caractères uniques (vocab_size) ? Quelle est la longueur moyenne et la longueur maximale d’une partition dans le jeu d’entraînement ?
+### 3. Combien y a-t-il de caractères uniques (vocab_size) ? Quelle est la longueur moyenne et la longueur maximale d’une partition dans le jeu d’entraînement ?
 
 ![](img/img_1.png)
 
 Il y a 95 caractères uniques. La longueur moyenne d'une partition du jeu d'entrainement est de 290.1 caractères et la longueur max est de 2968 caractères.
 
-### Pourquoi est-il indispensable d’appliquer sorted(...) sur le set des caractères uniques avant de créer char_to_index ? Que se passerait-il si vous sauvegardiez les poids de votre modèle aujourd’hui et que vous relanciez votre script demain pour générer de la musique sans ce sorted() ?
+### 4. Pourquoi est-il indispensable d’appliquer sorted(...) sur le set des caractères uniques avant de créer char_to_index ? Que se passerait-il si vous sauvegardiez les poids de votre modèle aujourd’hui et que vous relanciez votre script demain pour générer de la musique sans ce sorted() ?
 
 L'ordre d'un set de caractères peut changer à chaque lancement de python. Sans sorted(), un même caractère n'aurait pas forcément le même indice demain alors que les poids sauvegardés correspondent aux indices d'aujourd'hui.
 
-### Pourquoi avons-nous choisi de tronquer à SEQ_LENGTH = 500 (environ deux fois la longueur moyenne) plutôt que d’aligner toutes les chansons sur la longueur maximale max_len du dataset ? Quel serait l’impact d’un padding jusqu’à max_len sur le temps de calcul, la mémoire GPU et l’apprentissage du modèle ?
+### 5. Pourquoi avons-nous choisi de tronquer à SEQ_LENGTH = 500 (environ deux fois la longueur moyenne) plutôt que d’aligner toutes les chansons sur la longueur maximale max_len du dataset ? Quel serait l’impact d’un padding jusqu’à max_len sur le temps de calcul, la mémoire GPU et l’apprentissage du modèle ?
 Avec max_len = 2968 chaque séquence serait environ 6 fois plus longue qu'avec 500, donc le calcul et la mémoire des activations seraient à peu près multipliés par 6. Comme la moyenne est de 290 caractères, environ 90 % de chaque séquence serait du padding (1 − 290/2968).
 Le modèle apprendrait surtout à prédire des espaces. Néanmoins, en contrepartie, avec 500, les chansons plus longues sont coupées.
 
 ## Exo 2
 ### Si l’on fixe SEQ_LENGTH = 500 et BATCH_SIZE = 128, quelles sont les dimensions exactes (shapes) des tenseurs x et y renvoyés par une itération du DataLoader ? Pourquoi utilise-t-on le type torch.long (entiers 64 bits) plutôt que torch.float32 pour ces tenseurs ?
 
+Les dimensions de x et y sont (128,499). On utilise `torch.long` car ce sont des indices de caractères.
+
 ### Calcul théorique des paramètres : Pour vocab_size = 95, embedding_dim = 256 et hidden_size = 512, calculez à la main le nombre exact de paramètres de chacune des trois couches (embedding, rnn, fc) lorsque rnn_type="rnn", puis lorsque rnn_type="lstm" (attention : dans PyTorch, les couches récurrentes possèdent deux vecteurs de biais 𝑏𝑖⁢ℎ et 𝑏ℎ⁡ℎ par porte !). Vérifiez votre calcul avec count_parameters. Pourquoi le bloc LSTM a-t-il exactement 4 fois plus de paramètres que le bloc RNN ?
+
+|   Couche |                                       RNN |                    LSTM |
+|---------:|------------------------------------------:|------------------------:|
+|Embedding|                         95 x 256 = 24 320 |       95 x 256 = 24 320 | 
+| RNN| 256 x 512 + 512 x 512 + 2 x 512 = 39 4240 | 4 x 39 4240 = 1 576 960 |
+| FC| 512 x 95 + 95 =	48 735|	512 x 95 + 95 = 48 735|
+
 ### Pourquoi est-il bien plus pertinent d’utiliser une couche nn.Embedding en entrée plutôt que de passer directement l’indice scalaire 𝑖 ∈{0,…,𝑉 −1} dans une couche linéaire 1 →embedding_dim ?
+
+L'indice d'un caractère n'a pas de sens numérique. Une couche linéaire placerait tous les caractères sur une même droite et donc avec un ordre artificiel. nn.Embedding apprend un vecteur indépendant pour chaque caractère.
+
 ### Quelle est la différence de structure entre la variable hidden_state retournée par self.rnn lorsque l’on utilise nn.RNN par rapport à nn.LSTM ? Expliquez le rôle respectif des deux états retournés par le LSTM.
+
+Avec nn.RNNon a un seul tenseur h alors qu'avec nn.LSTM c'est un tuple (h,c) avec c, cell state, la mémoire à long terme et h, hidden state, la sortie à l'instant t. h sert à prédire le caractère suivant.
 
 ## Exo 3
 ### Manipulation des tenseurs : Pourquoi doit-on écrire logits.reshape(-1, vocab_size) et y.reshape(-1) avant d’appeler loss_fn ? Que représente la valeur numérique de la dimension obtenue à la place du -1 ?

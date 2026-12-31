@@ -2,7 +2,14 @@
 
 ### Exécutez ce code et indiquez dans votre rapport le nombre exact de partitions présentes dans train.json et dans validation.json.
 
-```--- Exemple de partition (Train[0]) ---
+![](img/img.png)
+
+Il y a 214122 partitions dans train.json et 2162 dans validation.json
+
+### Copiez le texte de la première partition (train_data[0]["abc notation"]) et collez-le dans le lecteur interactif ABC Player pour voir la partition et l’écouter. En observant le texte brut, identifiez et expliquez le rôle des métadonnées d’en-tête présentes sur les premières lignes avant le début des notes.
+
+```
+--- Exemple de partition (Train[0]) ---
 X:1
 L:1/8
 M:4/4
@@ -11,10 +18,23 @@ K:Emin
  defg afdf |1 e2 ef g2 fe | efe^d e3 B :|2 g2 bg f2 af | efe^d e2 e2 ||
 ```
 
-### Copiez le texte de la première partition (train_data[0]["abc notation"]) et collez-le dans le lecteur interactif ABC Player pour voir la partition et l’écouter. En observant le texte brut, identifiez et expliquez le rôle des métadonnées d’en-tête présentes sur les premières lignes avant le début des notes.
+L: la longueur par défaut d'une note est 1/8 de ronde. Donc la note par défaut est la croche.
+M: mesure à 4 temps.
+K: mi mineur
+
 ### Combien y a-t-il de caractères uniques (vocab_size) ? Quelle est la longueur moyenne et la longueur maximale d’une partition dans le jeu d’entraînement ?
+
+![](img/img_1.png)
+
+Il y a 95 caractères uniques. La longueur moyenne d'une partition du jeu d'entrainement est de 290.1 caractères et la longueur max est de 2968 caractères.
+
 ### Pourquoi est-il indispensable d’appliquer sorted(...) sur le set des caractères uniques avant de créer char_to_index ? Que se passerait-il si vous sauvegardiez les poids de votre modèle aujourd’hui et que vous relanciez votre script demain pour générer de la musique sans ce sorted() ?
+
+L'ordre d'un set de caractères peut changer à chaque lancement de python. Sans sorted(), un même caractère n'aurait pas forcément le même indice demain alors que les poids sauvegardés correspondent aux indices d'aujourd'hui.
+
 ### Pourquoi avons-nous choisi de tronquer à SEQ_LENGTH = 500 (environ deux fois la longueur moyenne) plutôt que d’aligner toutes les chansons sur la longueur maximale max_len du dataset ? Quel serait l’impact d’un padding jusqu’à max_len sur le temps de calcul, la mémoire GPU et l’apprentissage du modèle ?
+Avec max_len = 2968 chaque séquence serait environ 6 fois plus longue qu'avec 500, donc le calcul et la mémoire des activations seraient à peu près multipliés par 6. Comme la moyenne est de 290 caractères, environ 90 % de chaque séquence serait du padding (1 − 290/2968).
+Le modèle apprendrait surtout à prédire des espaces. Néanmoins, en contrepartie, avec 500, les chansons plus longues sont coupées.
 
 ## Exo 2
 ### Si l’on fixe SEQ_LENGTH = 500 et BATCH_SIZE = 128, quelles sont les dimensions exactes (shapes) des tenseurs x et y renvoyés par une itération du DataLoader ? Pourquoi utilise-t-on le type torch.long (entiers 64 bits) plutôt que torch.float32 pour ces tenseurs ?
